@@ -14,6 +14,7 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
     private Granite.SwitchModelButton main_switch;
     private Gtk.ListBox devices_list;
     private Gtk.Revealer revealer;
+    private const string BLUETOOTH_SETTINGS_URI = "settings://network/bluetooth";
 
     public PopoverWidget (
         BluetoothIndicator.Services.ObjectManager object_manager,
@@ -33,9 +34,15 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
         main_switch.add_css_class (Granite.STYLE_CLASS_H4_LABEL);
 
         devices_list = new Gtk.ListBox ();
-        devices_list.set_placeholder (new Granite.Placeholder (_("No Bluetooth devices connected")) {
+        var no_devices_placeholder = new Granite.Placeholder (_("No Bluetooth devices connected")) {
             description = _("Pair or connect a device from Bluetooth Settings.")
-        });
+        };
+        var open_settings_button = no_devices_placeholder.append_button (
+            new ThemedIcon ("preferences-system-symbolic"),
+            _("Open Bluetooth Settings…"),
+            _("Pair or connect a device")
+        );
+        devices_list.set_placeholder (no_devices_placeholder);
         devices_list.set_sort_func ((Gtk.ListBoxSortFunc) compare_rows);
 
         var scroll_box = new Gtk.ScrolledWindow () {
@@ -82,13 +89,8 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
 
         object_manager.settings.bind ("enabled", main_switch, "active", DEFAULT);
 
-        show_settings_button.clicked.connect (() => {
-            try {
-                AppInfo.launch_default_for_uri ("settings://network/bluetooth", null);
-            } catch (Error e) {
-                warning ("Failed to open bluetooth settings: %s", e.message);
-            }
-        });
+        open_settings_button.clicked.connect (open_bluetooth_settings);
+        show_settings_button.clicked.connect (open_bluetooth_settings);
 
         object_manager.global_state_changed.connect ((state, paired) => {
             update_ui_state (state);
@@ -166,6 +168,14 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
                 devices_list.remove (device_child);
                 return;
             }
+        }
+    }
+
+    private void open_bluetooth_settings () {
+        try {
+            AppInfo.launch_default_for_uri (BLUETOOTH_SETTINGS_URI, null);
+        } catch (Error e) {
+            warning ("Failed to open bluetooth settings: %s", e.message);
         }
     }
 }
