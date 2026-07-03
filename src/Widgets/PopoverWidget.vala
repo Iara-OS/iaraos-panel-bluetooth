@@ -33,6 +33,9 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
         main_switch.add_css_class (Granite.STYLE_CLASS_H4_LABEL);
 
         devices_list = new Gtk.ListBox ();
+        devices_list.set_placeholder (new Granite.Placeholder (_("No Bluetooth devices connected")) {
+            description = _("Pair or connect a device from Bluetooth Settings.")
+        });
         devices_list.set_sort_func ((Gtk.ListBoxSortFunc) compare_rows);
 
         var scroll_box = new Gtk.ScrolledWindow () {
@@ -142,11 +145,7 @@ public class BluetoothIndicator.Widgets.PopoverWidget : Gtk.Box {
     }
 
     private void update_devices_box_visible () {
-        if (devices_list.get_row_at_index (0) != null) {
-            revealer.reveal_child = main_switch.active;
-        } else {
-            revealer.reveal_child = false;
-        }
+        revealer.reveal_child = main_switch.active;
     }
 
     private void add_device (BluetoothIndicator.Services.Device device) {

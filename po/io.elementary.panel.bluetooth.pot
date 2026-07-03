@@ -108,6 +108,14 @@ msgstr ""
 msgid "Bluetooth"
 msgstr ""
 
-#: src/Widgets/PopoverWidget.vala:61
+#: src/Widgets/PopoverWidget.vala:36
+msgid "No Bluetooth devices connected"
+msgstr ""
+
+#: src/Widgets/PopoverWidget.vala:37
+msgid "Pair or connect a device from Bluetooth Settings."
+msgstr ""
+
+#: src/Widgets/PopoverWidget.vala:62
 msgid "Bluetooth Settings…"
 msgstr ""
